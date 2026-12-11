@@ -1,16 +1,18 @@
-CC?=cc
-CFLAGS?=-O
-LIBS=`[ \`uname\` = "SunOS" ] && echo -lsocket -lnsl -lsendfile`
+CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra
+ifeq ($(shell uname -s),SunOS)
+LDLIBS += -lsocket -lnsl -lsendfile
+endif
 
-all: darkhttpd
+.PHONY: all test clean
 
-darkhttpd: darkhttpd.c
-	$(CC) $(CFLAGS) $(LDFLAGS) $(LIBS) darkhttpd.c -o $@
+all: serve_games
+
+serve_games: serve_games.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -std=gnu99 $(LDFLAGS) -o $@ $< $(LDLIBS)
 
 test:
-	$(MAKE) -C devel
+	$(MAKE) -C .. test
 
 clean:
-	rm -f darkhttpd core darkhttpd.core darkhttpd-static darkhttpd-static.core
-
-.PHONY: all clean
+	rm -f serve_games
