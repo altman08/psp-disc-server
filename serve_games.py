@@ -17,6 +17,14 @@ import subprocess
 import sys
 import urllib.parse
 
+try:
+    from http.server import ThreadingHTTPServer
+except ImportError:  # Python 3.6
+    from socketserver import ThreadingMixIn
+
+    class ThreadingHTTPServer(ThreadingMixIn, http.server.HTTPServer):
+        daemon_threads = True
+
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -118,7 +126,7 @@ def main():
     for serial in args.adb:
         subprocess.run(["adb", "-s", serial, "reverse", "tcp:%d" % args.port, "tcp:%d" % args.port], check=True)
     # Only local connections with --adb, which is all adb reverse makes.
-    server = http.server.ThreadingHTTPServer(("127.0.0.1" if args.adb else "", args.port), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1" if args.adb else "", args.port), Handler)
     print("Serving on port %d" % args.port, flush=True)
     try:
         server.serve_forever()
